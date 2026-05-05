@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>子言塔罗 · 一个懂点占星术的码农</title>
+  <style>
+    /* ===== 重置 & 基础 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #0d0221 0%, #1a0a3e 30%, #2d1b69 70%, #0d0221 100%);
+      color: #e8e0f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 40px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ===== 星空背景粒子 ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+        radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
+        radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+        radial-gradient(1px 1px at 160px 120px, rgba(255,255,255,0.6), transparent),
+        radial-gradient(2px 2px at 200px 50px, #eee, transparent),
+        radial-gradient(1px 1px at 300px 80px, #fff, transparent),
+        radial-gradient(2px 2px at 400px 20px, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1px 1px at 50px 200px, #eee, transparent),
+        radial-gradient(1px 1px at 350px 180px, #fff, transparent),
+        radial-gradient(2px 2px at 250px 220px, rgba(255,255,255,0.5), transparent);
+      background-size: 500px 300px;
+      pointer-events: none;
+      z-index: 0;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* ===== 神秘桌布（暗纹织锦） ===== */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        /* 暗纹菱形织锦图案 */
+        repeating-conic-gradient(rgba(255,215,0,0.015) 0% 25%, transparent 0% 50%) 0 0 / 60px 60px,
+        repeating-linear-gradient(45deg, rgba(255,215,0,0.008) 0px, rgba(255,215,0,0.008) 1px, transparent 1px, transparent 8px),
+        repeating-linear-gradient(-45deg, rgba(255,215,0,0.008) 0px, rgba(255,215,0,0.008) 1px, transparent 1px, transparent 8px),
+        /* 中心微光 */
+        radial-gradient(ellipse at 50% 40%, rgba(255,215,0,0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ===== 头部 ===== */
+    header {
+      text-align: center;
+      padding: 16px 0 8px;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+    /* 子言IP头像 */
+    .avatar-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .avatar-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 215, 0, 0.4);
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.2), inset 0 0 15px rgba(255, 215, 0, 0.05);
+      flex-shrink: 0;
+      background: #1a0a3e;
+    }
+    header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffd700, #ffb347, #ff8c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+    header .subtitle {
+      font-size: 12px;
+      color: #b8a8d8;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+    header .subtitle .tag {
+      display: inline-block;
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      color: #ffd700;
+      margin: 0 2px;
+    }
+
+    /* ===== 设置区 ===== */
+    .settings {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 0, 0.15);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 12px 0;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s ease;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .settings label {
+      font-size: 14px;
+      color: #c8b8e8;
+      font-weight: 500;
+    }
+    .count-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-control button {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      background: rgba(255, 215, 0, 0.1);
+      color: #ffd700;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .count-control button:active {
+      background: rgba(255, 215, 0, 0.3);
+      transform: scale(0.9);
+    }
+    .count-control button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .count-display {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffd700;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    /* ===== 随机按钮 ===== */
+    .random-btn {
+      background: none;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      color: #b8a8d8;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .random-btn:active { background: rgba(255,215,0,0.1); }
+
+    /* ===== 抽牌按钮 ===== */
+    .draw-btn-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin: 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+    .draw-btn {
+      width: 100%;
+      max-width: 320px;
+      padding: 16px 0;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #1a0a3e;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 25px rgba(255, 215, 0, 0.3);
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .draw-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 15px rgba(255, 215, 0, 0.4);
+    }
+    .draw-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .draw-btn:active::after { opacity: 1; }
+
+    /* ===== 翻牌动画区 ===== */
+    .cards-area {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .cards-area.active { display: block; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    /* ===== 牌阵布局 ===== */
+    .cards-grid.layout-single {
+      grid-template-columns: minmax(140px, 200px);
+      justify-content: center;
+    }
+    .cards-grid.layout-three-row {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .cards-grid.layout-four-square {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cards-grid.layout-cross {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+    }
+    .cards-grid.layout-cross .card-item:nth-child(1) { grid-column: 2; grid-row: 2; }   /* 中心 */
+    .cards-grid.layout-cross .card-item:nth-child(2) { grid-column: 2; grid-row: 1; }   /* 上方 */
+    .cards-grid.layout-cross .card-item:nth-child(3) { grid-column: 2; grid-row: 3; }   /* 下方 */
+    .cards-grid.layout-cross .card-item:nth-child(4) { grid-column: 1; grid-row: 2; }   /* 左侧 */
+    .cards-grid.layout-cross .card-item:nth-child(5) { grid-column: 3; grid-row: 2; }   /* 右侧 */
+    .cards-grid.layout-lovers-cross {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .cards-grid.layout-lovers-cross .card-item:nth-child(1) { grid-column: 1; grid-row: 2; }  /* 你的态度 */
+    .cards-grid.layout-lovers-cross .card-item:nth-child(2) { grid-column: 3; grid-row: 2; }  /* 对方态度 */
+    .cards-grid.layout-lovers-cross .card-item:nth-child(3) { grid-column: 2; grid-row: 1; }  /* 过去 */
+    .cards-grid.layout-lovers-cross .card-item:nth-child(4) { grid-column: 2; grid-row: 2; }  /* 现在 */
+    .cards-grid.layout-lovers-cross .card-item:nth-child(5) { grid-column: 2; grid-row: 3; }  /* 未来 */
+    .cards-grid.layout-two-choices {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .cards-grid.layout-two-choices .card-item:nth-child(1) { grid-column: 2; grid-row: 1; }  /* 现状 */
+    .cards-grid.layout-two-choices .card-item:nth-child(2) { grid-column: 1; grid-row: 2; }  /* A发展 */
+    .cards-grid.layout-two-choices .card-item:nth-child(3) { grid-column: 1; grid-row: 3; }  /* A结果 */
+    .cards-grid.layout-two-choices .card-item:nth-child(4) { grid-column: 3; grid-row: 2; }  /* B发展 */
+    .cards-grid.layout-two-choices .card-item:nth-child(5) { grid-column: 3; grid-row: 3; }  /* B结果 */
+    .cards-grid.layout-horseshoe {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .cards-grid.layout-horseshoe .card-item:nth-child(1) { grid-column: 1; }  /* 过去 */
+    .cards-grid.layout-horseshoe .card-item:nth-child(2) { grid-column: 2; }  /* 现在 */
+    .cards-grid.layout-horseshoe .card-item:nth-child(3) { grid-column: 3; }  /* 隐藏 */
+    .cards-grid.layout-horseshoe .card-item:nth-child(4) { grid-column: 4; }  /* 阻碍 */
+    .cards-grid.layout-horseshoe .card-item:nth-child(5) { grid-column: 3; grid-row: 2; }  /* 外界 */
+    .cards-grid.layout-horseshoe .card-item:nth-child(6) { grid-column: 2; grid-row: 2; }  /* 希望 */
+    .cards-grid.layout-horseshoe .card-item:nth-child(7) { grid-column: 1; grid-row: 2; }  /* 结果 */
+
+    /* ===== 单张牌卡片 ===== */
+    .card-item {
+      perspective: 800px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      padding-bottom: 150%; /* 2:3 比例 */
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .card-item.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* 牌背 */
+    .card-front, .card-back {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .card-front {
+      transform: rotateY(180deg);
+      background: #1a0a2e;
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .card-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* 逆位牌图片倒转 */
+    .card-item.reversed-img .card-front img {
+      transform: rotate(180deg);
+    }
+    .card-front .card-info-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      padding: 8px 6px 6px;
+    }
+    .card-front .card-info-overlay .card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffd700;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .card-front .card-info-overlay .card-rev-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+    .card-front .card-info-overlay .card-rev-badge.upright {
+      background: rgba(100, 255, 200, 0.25);
+      color: #64ffc8;
+    }
+    .card-front .card-info-overlay .card-rev-badge.reversed {
+      background: rgba(255, 100, 100, 0.25);
+      color: #ff6464;
+    }
+    .card-front .card-info-overlay .card-type-tag {
+      font-size: 9px;
+      color: #b8a8d8;
+      opacity: 0.7;
+    }
+    .card-front .card-name-only {
+      display: none;
+    }
+    .card-back {
+      background: linear-gradient(145deg, #2a1555, #1a0a3e);
+      border: 2px solid rgba(255, 215, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+    .card-back::after {
+      content: '✦';
+      color: rgba(255, 215, 0, 0.3);
+      font-size: 60px;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+    }
+
+    /* 牌面内容 */
+    .card-type-badge {
+      font-size: 9px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255, 215, 0, 0.15);
+      color: #ffd700;
+      margin-bottom: 4px;
+    }
+    .card-emoji {
+      font-size: 32px;
+      margin: 2px 0;
+    }
+    .card-name-cn {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e8e0f0;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .card-name-en {
+      font-size: 9px;
+      color: #a090b8;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .card-reverse-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin: 4px 0;
+    }
+    .card-reverse-badge.upright {
+      background: rgba(100, 255, 200, 0.15);
+      color: #64ffc8;
+    }
+    .card-reverse-badge.reversed {
+      background: rgba(255, 100, 100, 0.15);
+      color: #ff6464;
+    }
+    .card-keywords {
+      font-size: 10px;
+      color: #b8a8d8;
+      text-align: center;
+      line-height: 1.3;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ===== 结果总览 ===== */
+    .result-summary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 215, 0, 0.1);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .result-summary h3 {
+      font-size: 14px;
+      color: #ffd700;
+      margin-bottom: 6px;
+    }
+    .result-summary p {
+      font-size: 12px;
+      color: #b8a8d8;
+    }
+    .result-summary .element-breakdown {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .element-tag {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+    .element-tag.fire { background: rgba(255, 100, 50, 0.2); color: #ff6432; }
+    .element-tag.water { background: rgba(50, 100, 255, 0.2); color: #3264ff; }
+    .element-tag.air { background: rgba(200, 200, 100, 0.2); color: #c8c864; }
+    .element-tag.earth { background: rgba(100, 200, 100, 0.2); color: #64c864; }
+
+    /* ===== 操作按钮 ===== */
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      padding: 10px 20px;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e8e0f0;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .action-btn:active {
+      background: rgba(255, 215, 0, 0.1);
+      transform: scale(0.95);
+    }
+    .action-btn.primary {
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #1a0a3e;
+      font-weight: 600;
+      border: none;
+    }
+
+    /* ===== 底部提示 ===== */
+    .footer-tip {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.2);
+      margin-top: 24px;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+
+    /* ===== 魔法阵加载动画 ===== */
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 50px 0 30px;
+      position: relative;
+    }
+    .loading-spinner.active { display: block; }
+
+    .magic-circle {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 16px;
+      position: relative;
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    .magic-circle svg {
+      width: 100%;
+      height: 100%;
+      animation: spin-magic 4s linear infinite;
+    }
+    .magic-circle .inner-ring {
+      animation: spin-magic 3s linear infinite reverse;
+    }
+    .magic-circle .star {
+      animation: spin-magic 2s linear infinite;
+    }
+    @keyframes spin-magic {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255,215,0,0.2)); }
+      50% { filter: drop-shadow(0 0 25px rgba(255,215,0,0.5)); }
+    }
+    .loading-text {
+      font-size: 14px;
+      color: #c8b8e8;
+      letter-spacing: 2px;
+      animation: pulse-text 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-text {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* ===== 翻牌全部翻转 ===== */
+    .flip-all-btn {
+      display: none;
+      width: 100%;
+      padding: 12px;
+      border: 1px dashed rgba(255, 215, 0, 0.3);
+      border-radius: 10px;
+      background: rgba(255, 215, 0, 0.05);
+      color: #c8b8e8;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+      margin-bottom: 14px;
+      transition: all 0.2s;
+    }
+    .flip-all-btn:active { background: rgba(255,215,0,0.1); }
+
+    /* ===== 牌面解读弹出 ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: linear-gradient(180deg, #1e1040, #0d0221);
+      border: 1px solid rgba(255, 215, 0, 0.15);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 24px 20px 30px;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-close {
+      float: right;
+      background: none;
+      border: none;
+      color: #a090b8;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .modal-card-emoji { font-size: 48px; text-align: center; margin: 10px 0; }
+    .modal-card-name { text-align: center; font-size: 20px; font-weight: 700; color: #ffd700; }
+    .modal-card-en { text-align: center; font-size: 12px; color: #a090b8; margin-bottom: 8px; }
+    .modal-reverse { text-align: center; margin: 6px 0; }
+    .modal-section { margin: 14px 0; }
+    .modal-section h4 { font-size: 13px; color: #c8b8e8; margin-bottom: 4px; }
+    .modal-section p { font-size: 13px; color: #b8a8d8; line-height: 1.6; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .modal-tag {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      background: rgba(255, 215, 0, 0.1);
+      color: #ffd700;
+    }
+    .modal-attr {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      font-size: 12px; color: #a090b8;
+      margin: 6px 0;
+    }
+
+    /* ===== 截图区域 ===== */
+    .share-area {
+      margin-top: 16px;
+      text-align: center;
+    }
+    .share-area canvas { max-width: 100%; border-radius: 12px; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: #e8e0f0;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 头部 ===== -->
+  <header>
+    <div class="avatar-section">
+      <img src="tarot-images/照片.jpg" alt="子言" class="avatar-img">
+      <div style="text-align:left;">
+        <h1>✦ 子言·塔罗 ✦</h1>
+        <div class="subtitle">
+          <span class="tag">🔮 占星</span>
+          <span class="tag">🃏 塔罗</span>
+          <span class="tag">💻 码农</span>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:#a090b8;margin-top:4px;">一个懂点占星术的码农 · 用代码解读命运</p>
+  </header>
+
+  <!-- ===== 设置区 ===== -->
+  <div class="settings">
+    <div class="settings-row">
+      <label>🎴 抽牌张数</label>
+      <div class="count-control">
+        <button id="countMinus" disabled>−</button>
+        <span class="count-display" id="countDisplay">3</span>
+        <button id="countPlus">+</button>
+      </div>
+      <button class="random-btn" id="randomCountBtn">🎲 随机</button>
+    </div>
+    <!-- 牌阵选择 -->
+    <div class="settings-row" style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,215,0,0.1);">
+      <label>📐 牌阵模式</label>
+      <select id="spreadSelect" style="flex:1;background:rgba(255,255,255,0.08);color:#e8e0f0;border:1px solid rgba(255,215,0,0.2);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;max-width:200px;">
+        <option value="">自由抽牌（自定义张数）</option>
+      </select>
+    </div>
+    <!-- 牌阵说明 -->
+    <div id="spreadDesc" style="margin-top:8px;font-size:12px;color:#b8a8d8;display:none;line-height:1.5;"></div>
+  </div>
+
+  <!-- ===== 主按钮 ===== -->
+  <div class="draw-btn-wrap">
+    <button class="draw-btn" id="drawBtn">✦ 开 始 抽 牌 ✦</button>
+  </div>
+
+  <!-- ===== 加载 ===== -->
+  <div class="loading-spinner" id="loadingSpinner">
+    <div class="magic-circle">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- 外圈 -->
+        <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,215,0,0.15)" stroke-width="0.5"/>
+        <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(255,215,0,0.15)" stroke-width="0.5"/>
+        <!-- 外圈符文（绕圈旋转） -->
+        <g class="outer-ring">
+          <circle cx="50" cy="5" r="3" fill="none" stroke="rgba(255,215,0,0.3)" stroke-width="0.5"/>
+          <circle cx="95" cy="50" r="3" fill="none" stroke="rgba(255,215,0,0.3)" stroke-width="0.5"/>
+          <circle cx="50" cy="95" r="3" fill="none" stroke="rgba(255,215,0,0.3)" stroke-width="0.5"/>
+          <circle cx="5" cy="50" r="3" fill="none" stroke="rgba(255,215,0,0.3)" stroke-width="0.5"/>
+        </g>
+        <!-- 内圈符文（反向旋转） -->
+        <g class="inner-ring">
+          <circle cx="50" cy="18" r="2" fill="rgba(255,215,0,0.4)"/>
+          <circle cx="82" cy="50" r="2" fill="rgba(255,215,0,0.4)"/>
+          <circle cx="50" cy="82" r="2" fill="rgba(255,215,0,0.4)"/>
+          <circle cx="18" cy="50" r="2" fill="rgba(255,215,0,0.4)"/>
+        </g>
+        <!-- 五芒星（自转） -->
+        <g class="star">
+          <polygon points="50,25 58,42 77,42 62,53 67,72 50,60 33,72 38,53 23,42 42,42" fill="none" stroke="rgba(255,215,0,0.35)" stroke-width="0.8"/>
+        </g>
+        <!-- 中心眼 -->
+        <circle cx="50" cy="50" r="8" fill="none" stroke="rgba(255,215,0,0.25)" stroke-width="0.8"/>
+        <circle cx="50" cy="50" r="3" fill="rgba(255,215,0,0.15)"/>
+        <!-- 连接线 -->
+        <line x1="50" y1="5" x2="50" y2="18" stroke="rgba(255,215,0,0.1)" stroke-width="0.3"/>
+        <line x1="95" y1="50" x2="82" y2="50" stroke="rgba(255,215,0,0.1)" stroke-width="0.3"/>
+        <line x1="50" y1="95" x2="50" y2="82" stroke="rgba(255,215,0,0.1)" stroke-width="0.3"/>
+        <line x1="5" y1="50" x2="18" y2="50" stroke="rgba(255,215,0,0.1)" stroke-width="0.3"/>
+      </svg>
+    </div>
+    <p class="loading-text">🔮 子言正在连接星辰...</p>
+  </div>
+
+  <!-- ===== 卡片结果区 ===== -->
+  <div class="cards-area" id="cardsArea">
+    <!-- 一键翻牌 -->
+    <button class="flip-all-btn" id="flipAllBtn">👁 一键翻开所有牌</button>
+
+    <!-- 结果总览 -->
+    <div class="result-summary" id="resultSummary">
+      <h3>📜 抽牌结果</h3>
+      <p id="resultText">点击牌面查看详细解读</p>
+      <div class="element-breakdown" id="elementBreakdown"></div>
+    </div>
+
+    <!-- 牌阵 -->
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <!-- 操作栏 -->
+    <div class="action-bar">
+      <button class="action-btn" id="shareBtn">📤 分享</button>
+      <button class="action-btn primary" id="redrawBtn">♻ 重新抽牌</button>
+    </div>
+  </div>
+
+  <!-- ===== 详情弹窗 ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content" id="modalContent">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-card-emoji" id="modalEmoji">🃏</div>
+      <div class="modal-card-name" id="modalName">愚人</div>
+      <div class="modal-card-en" id="modalEn">The Fool</div>
+      <div class="modal-reverse" id="modalReverse"></div>
+      <div class="modal-attr" id="modalAttr"></div>
+      <div class="modal-symbols" id="modalSymbols" style="text-align:center;margin:8px 0;font-size:22px;letter-spacing:10px;"></div>
+      <div class="modal-section">
+        <h4>📖 牌面描述</h4>
+        <p id="modalDesc"></p>
+      </div>
+      <div class="modal-section">
+        <h4 id="modalMeaningTitle">✨ 正位含义</h4>
+        <div class="modal-tags" id="modalTags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== 底部 ===== -->
+  <div class="footer-tip">🃏 点击牌面翻开 · 子言为你解读 ✨</div>
+  <div style="font-size:10px;color:rgba(255,255,255,0.12);margin-top:6px;position:relative;z-index:1;">子言塔罗 · 一个懂点占星术的码农 · v2.0</div>
+  <!-- 审核期间隐藏联系方式
+  <div style="font-size:11px;color:rgba(255,215,0,0.25);margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,215,0,0.08);text-align:center;position:relative;z-index:1;width:100%;letter-spacing:1px;">
+    📮 商务合作 · 微信: ZiyanWill
+  </div>
+  -->
+
+  <!-- ===== 数据 ===== -->
+  <script src="tarot-data.js?v=3.0"></script>
+
+  <!-- ===== 主逻辑 ===== -->
+  <script>
+    // ---------- 状态 ----------
+    let currentCards = [];
+    let allCardsFlipped = false;
+
+    // ---------- DOM 引用 ----------
+    const countDisplay = document.getElementById('countDisplay');
+    const countMinus = document.getElementById('countMinus');
+    const countPlus = document.getElementById('countPlus');
+    const randomCountBtn = document.getElementById('randomCountBtn');
+    const drawBtn = document.getElementById('drawBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const cardsArea = document.getElementById('cardsArea');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const resultText = document.getElementById('resultText');
+    const elementBreakdown = document.getElementById('elementBreakdown');
+    const flipAllBtn = document.getElementById('flipAllBtn');
+    const redrawBtn = document.getElementById('redrawBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalClose = document.getElementById('modalClose');
+    const modalEmoji = document.getElementById('modalEmoji');
+    const modalName = document.getElementById('modalName');
+    const modalEn = document.getElementById('modalEn');
+    const modalReverse = document.getElementById('modalReverse');
+    const modalAttr = document.getElementById('modalAttr');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalMeaningTitle = document.getElementById('modalMeaningTitle');
+    const modalTags = document.getElementById('modalTags');
+    const toast = document.getElementById('toast');
+
+    // ---------- 数量控制 ----------
+    let drawCount = 3;
+    function updateCountUI() {
+      countDisplay.textContent = drawCount;
+      countMinus.disabled = drawCount <= 1;
+      countPlus.disabled = drawCount >= 78;
+    }
+    function setDrawCount(n) {
+      drawCount = Math.max(1, Math.min(78, n));
+      updateCountUI();
+    }
+    countMinus.addEventListener('click', () => setDrawCount(drawCount - 1));
+    countPlus.addEventListener('click', () => setDrawCount(drawCount + 1));
+    randomCountBtn.addEventListener('click', () => {
+      setDrawCount(Math.floor(Math.random() * 10) + 1);
+      showToast('🎲 随机 ' + drawCount + ' 张');
+    });
+    // 触摸滑动改变数量
+    let touchStartY = 0;
+    document.querySelector('.settings').addEventListener('touchstart', e => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    document.querySelector('.settings').addEventListener('touchmove', e => {
+      const delta = touchStartY - e.touches[0].clientY;
+      if (Math.abs(delta) > 20) {
+        setDrawCount(drawCount + (delta > 0 ? 1 : -1));
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    // ---------- 核心：抽牌 ----------
+    function performDraw() {
+      // 重置状态
+      currentCards = [];
+      allCardsFlipped = false;
+      cardsArea.classList.remove('active');
+      loadingSpinner.classList.add('active');
+      drawBtn.style.display = 'none';
+
+      // 模拟抽牌动画延迟
+      setTimeout(() => {
+        currentCards = drawCards(drawCount);
+        loadingSpinner.classList.remove('active');
+        renderCards();
+        cardsArea.classList.add('active');
+        updateResultSummary();
+        drawBtn.style.display = 'block';
+        drawBtn.textContent = '✦ 再次抽牌 ✦';
+      }, 800);
+    }
+
+    // ---------- 渲染牌阵 ----------
+    function renderCards() {
+      const activeSpread = spreadSelect.value;
+      const spread = activeSpread ? TAROT_SPREADS.find(s => s.id === activeSpread) : null;
+      cardsGrid.innerHTML = '';
+      // 清除所有 layout class
+      cardsGrid.className = 'cards-grid';
+      // 添加牌阵布局class
+      if (spread && spread.layout) {
+        cardsGrid.classList.add('layout-' + spread.layout);
+      }
+      currentCards.forEach((card, index) => {
+        const imgPath = getCardImgPath(card);
+        const div = document.createElement('div');
+        div.className = 'card-item' + (card.isReversed ? ' reversed-img' : '');
+        div.dataset.index = index;
+        const posLabel = spread && spread.positions[index] ? spread.positions[index] : '';
+        div.innerHTML = `
+          <div class="card-inner">
+            <div class="card-front">
+              <img src="${imgPath}" alt="${card.name}" loading="lazy"
+                onerror="this.parentElement.classList.add('img-fallback')">
+              <div class="card-info-overlay">
+                <div class="card-name">${card.name}</div>
+                <div>
+                  <span class="card-rev-badge ${card.isReversed ? 'reversed' : 'upright'}">
+                    ${card.isReversed ? '↕ 逆位' : '↑ 正位'}
+                  </span>
+                  <span class="card-type-tag">${card.type}</span>
+                </div>
+                ${posLabel ? `<div style="font-size:10px;color:#ffd700;margin-top:1px;">📍${posLabel}</div>` : ''}
+              </div>
+            </div>
+            <div class="card-back"></div>
+          </div>
+        `;
+        // 点击翻牌
+        div.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!div.classList.contains('flipped')) {
+            // 翻牌
+            div.classList.add('flipped');
+            checkAllFlipped();
+          } else {
+            // 打开详情弹窗
+            showCardDetail(index);
+          }
+        });
+        cardsGrid.appendChild(div);
+      });
+    }
+
+    // ---------- 检查是否全部翻开 ----------
+    function checkAllFlipped() {
+      const items = cardsGrid.querySelectorAll('.card-item');
+      let flipped = 0;
+      items.forEach(el => { if (el.classList.contains('flipped')) flipped++; });
+      if (flipped === items.length && items.length > 0) {
+        allCardsFlipped = true;
+        flipAllBtn.textContent = '✓ 已全部翻开';
+        flipAllBtn.style.borderStyle = 'solid';
+        showToast('✨ 所有牌已翻开');
+      }
+    }
+
+    // ---------- 一键翻牌 ----------
+    flipAllBtn.addEventListener('click', () => {
+      const items = cardsGrid.querySelectorAll('.card-item');
+      items.forEach(el => el.classList.add('flipped'));
+      allCardsFlipped = true;
+      flipAllBtn.textContent = '✓ 已全部翻开';
+      flipAllBtn.style.borderStyle = 'solid';
+      updateResultSummary();
+    });
+
+    // ---------- 结果总览 ----------
+    function updateResultSummary() {
+      if (!currentCards.length) return;
+      const majorCount = currentCards.filter(c => c.type === '大阿尔卡纳').length;
+      const uprightCount = currentCards.filter(c => !c.isReversed).length;
+      const reversedCount = currentCards.filter(c => c.isReversed).length;
+
+      let text = `共 ${currentCards.length} 张牌 · `;
+      text += `大阿尔卡纳 ${majorCount} 张 · `;
+      text += `正位 ${uprightCount} 张 · 逆位 ${reversedCount} 张`;
+      resultText.textContent = text;
+
+      // 元素统计
+      const elementMap = { '火':0, '水':0, '风':0, '土':0 };
+      const suitNames = {'火':'fire','水':'water','风':'air','土':'earth'};
+      currentCards.forEach(c => {
+        const el = c.element;
+        if (elementMap[el] !== undefined) elementMap[el]++;
+      });
+      let elemHtml = '';
+      for (const [el, cls] of Object.entries(suitNames)) {
+        if (elementMap[el] > 0) {
+          const sym = ELEMENT_SYMBOLS[el] || '';
+          elemHtml += `<span class="element-tag ${cls}">${sym} ${el}×${elementMap[el]}</span>`;
+        }
+      }
+      elementBreakdown.innerHTML = elemHtml;
+    }
+
+    // ---------- 牌面详情弹窗 ----------
+    function showCardDetail(index) {
+      const card = currentCards[index];
+      if (!card) return;
+      modalName.textContent = card.name;
+      modalEn.textContent = card.nameEn + (card.suit ? ' · ' + card.suit : '');
+      modalReverse.innerHTML = card.isReversed
+        ? '<span style="color:#ff6464;font-weight:700;">↕ 逆位</span>'
+        : '<span style="color:#64ffc8;font-weight:700;">↑ 正位</span>';
+      // 元素/星体/星座 — 只留符号，flex完美居中
+      modalAttr.style.cssText = 'display:flex;justify-content:center;align-items:center;gap:12px;font-size:28px;padding:4px 0;';
+      const attrParts = [];
+      if (card.element) attrParts.push(ELEMENT_SYMBOLS[card.element] || card.element);
+      if (card.planet) attrParts.push(PLANET_SYMBOLS[card.planet] || card.planet);
+      if (card.zodiac) attrParts.push(ZODIAC_SYMBOLS[card.zodiac] || card.zodiac);
+      modalAttr.innerHTML = attrParts.map(s => `<span>${s}</span>`).join('');
+      // 隐藏旧的符号行
+      const oldSym = document.getElementById('modalSymRow');
+      if (oldSym) oldSym.style.display = 'none';
+      // 塔罗牌图片（替换modalEmoji）
+      const imgPath = getCardImgPath(card);
+      const imgContainer = document.getElementById('modalCardImg');
+      if (imgPath) {
+        if (!imgContainer) {
+          const div = document.createElement('div');
+          div.id = 'modalCardImg';
+          div.style.cssText = 'text-align:center;margin:8px 0;';
+          div.innerHTML = `<img src="${imgPath}" alt="${card.name}" style="width:150px;height:auto;border-radius:12px;border:1px solid rgba(255,215,0,0.2);box-shadow:0 4px 20px rgba(0,0,0,0.5);${card.isReversed ? 'transform:rotate(180deg);' : ''}">`;
+          modalReverse.parentNode.insertBefore(div, modalReverse.nextSibling);
+        } else {
+          imgContainer.innerHTML = `<img src="${imgPath}" alt="${card.name}" style="width:150px;height:auto;border-radius:12px;border:1px solid rgba(255,215,0,0.2);box-shadow:0 4px 20px rgba(0,0,0,0.5);${card.isReversed ? 'transform:rotate(180deg);' : ''}">`;
+        }
+      } else if (imgContainer) {
+        imgContainer.style.display = 'none';
+      }
+      // 隐藏modalEmoji
+      modalEmoji.style.display = 'none';
+      modalDesc.textContent = card.desc || '暂无描述';
+      const meaning = card.isReversed ? card.reversed : card.upright;
+      const tags = meaning.split('、').filter(Boolean);
+      modalMeaningTitle.textContent = card.isReversed ? '⚠️ 逆位含义' : '✨ 正位含义';
+      modalTags.innerHTML = tags.map(t => `<span class="modal-tag">${t.trim()}</span>`).join('');
+      modalOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // ---------- 关闭弹窗 ----------
+    function closeModal() {
+      modalOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    modalClose.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    // ---------- Toast ----------
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ---------- 截图分享 ----------
+    shareBtn.addEventListener('click', async () => {
+      if (!currentCards.length) return;
+      showToast('📸 生成分享图...');
+      try {
+        // 使用 html2canvas 或简单截图（Fallback方式）
+        // 由于是手机版，这里用原生Share API或复制链接
+        if (navigator.share) {
+          const text = '✦ 塔罗占卜结果 ✦\n' +
+            currentCards.map((c, i) =>
+              `${i+1}. ${c.name}（${c.isReversed ? '逆位' : '正位'}）`
+            ).join('\n');
+          await navigator.share({ title: '塔罗占卜结果', text });
+        } else {
+          // 复制到剪贴板
+          const text = '✦ 我的塔罗占卜结果 ✦\n' +
+            `抽牌 ${currentCards.length} 张\n` +
+            currentCards.map((c, i) =>
+              `${i+1}. ${c.name}${c.nameEn ? ' ('+c.nameEn+')' : ''} ${c.isReversed ? '↕逆位' : '↑正位'}`
+            ).join('\n');
+          await navigator.clipboard.writeText(text);
+          showToast('✅ 结果已复制到剪贴板，可分享给好友');
+        }
+      } catch(e) {
+        if (e.name !== 'AbortError') {
+          showToast('复制失败，请手动截图');
+        }
+      }
+    });
+
+    // ---------- 重新抽牌 ----------
+    redrawBtn.addEventListener('click', () => {
+      drawBtn.textContent = '✦ 开 始 抽 牌 ✦';
+      performDraw();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ---------- 主抽牌按钮 ----------
+    drawBtn.addEventListener('click', performDraw);
+
+    // ---------- 初始化 ----------
+    updateCountUI();
+
+    // ---------- 牌阵初始化 ----------
+    const spreadSelect = document.getElementById('spreadSelect');
+    const spreadDesc = document.getElementById('spreadDesc');
+
+    // 填充牌阵列表
+    if (typeof TAROT_SPREADS !== 'undefined') {
+      TAROT_SPREADS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.name}（${s.cardCount}张）`;
+        spreadSelect.appendChild(opt);
+      });
+    }
+
+    // 牌阵选择事件
+    spreadSelect.addEventListener('change', function() {
+      if (!this.value) {
+        spreadDesc.style.display = 'none';
+        countMinus.disabled = drawCount <= 1;
+        countPlus.disabled = drawCount >= 78;
+        return;
+      }
+      const spread = TAROT_SPREADS.find(s => s.id === this.value);
+      if (spread) {
+        drawCount = spread.cardCount;
+        countDisplay.textContent = drawCount;
+        countMinus.disabled = true;
+        countPlus.disabled = true;
+        // 显示牌阵说明
+        spreadDesc.innerHTML = `<strong>${spread.name}</strong>：${spread.desc}<br>
+          <span style="color:#ffd700;">📍</span> ${spread.positions.join(' → ')}<br>
+          <span style="color:#b8a8d8;">💡 ${spread.usage}</span>`;
+        spreadDesc.style.display = 'block';
+      }
+    });
+
+    console.log('🔮 子言塔罗已加载，78张韦特塔罗就绪');
+    console.log('💡 提示：可嵌入微信小程序 <web-view>');
+    console.log('👨‍💻 一个懂点占星术的码农 · 子言');
+  </script>
+
+</body>
+</html>
