@@ -6,7 +6,7 @@
 /**
  * 塔罗牌图片路径工具
  */
-const IMG_BASE = 'https://raw.githubusercontent.com/hopewang123456/tarot-card-images/main';
+const IMG_BASE = 'https://cdn.jsdelivr.net/gh/hopewang123456/tarot-card-images@main';
 
 function getCardImgPath(card) {
   const { id, suit } = card;
